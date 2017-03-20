@@ -1,1 +1,1 @@
-Welcome to the Plum wiki!
+Please see the [input files page](https://github.com/nuowang/Plum/wiki/Input-files) to get started with Plum.
