@@ -9,7 +9,8 @@ The format of the Plum parameter setting files
 
 The format of the Plum coordinate files.
 ---
-A generic Plum coordinate file takes the following format:
+A generic Plum coordinate file takes the following format.
+
 Example 1:
 ```
 6
