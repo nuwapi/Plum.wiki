@@ -63,3 +63,21 @@ Plum also allows polymer chain grafting through the use of bead type. Beads havi
 
 The format of the Plum topology files.
 ---
+
+The Plum topology file takes the following format.
+
+```
+TotNoOfBeads: 64
+TotNoOfMolec: 34
+Box_Length_X: 100
+Box_Length_Y: 100
+Box_Length_Z: 20
+bonds:
+-1
+angles:
+-1
+diheds
+-1
+```
+
+All of the entries in the topology file are explained by the flags before them. A few things to note are, first, the box lengths are unitless, but their scales should be consistent with your bead radius and bond length. Second, the flags, such as `TotNoOfBeads:`, must be present but their contents are solely for human readability. The topology information must be given in the order shown above and Plum will read the second value from row 1 to 5. Third, currently, Plum does not use bond, angle and dihedral angle information, please leave those field as is in the example. These fields are a placeholder for the future implementations in Plum.
