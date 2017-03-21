@@ -27,11 +27,11 @@ The first line is the total number of atoms/beads in the starting configuration.
 molecule-ID bead-type x y z charge
 ```
 
-The molecule IDs have to be integer and must start from 0. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a negatively charged 3-mer and its 3 counterions. It is important to note that the information of the counterions of a polymer must always immediately follow the polymer information as shown in example 1. In reality, counterions are free to interact with any of the polymers in the system, and restricting the coordinate file format in this way is solely for purpose of easy manipulation of coordinate data arrays in the grand canonical simulation routines.
+The molecule IDs have to be sequential positive integer starting from 0. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a negatively charged 3-mer and its 3 counterions. It is important to note that the information of the counterions of a polymer must always immediately follow the polymer information as shown in example 1. In reality, counterions are free to interact with any of the polymers in the system, and restricting the coordinate file format in this way is solely for purpose of easy manipulation of coordinate data arrays in the grand canonical simulation routines.
 
 Bead type can be any arbitrary string, only bead types `R` and `L` have predefined meaning to Plum (see example 2 below). The type of a bead determines the Lennard-Jones parameter to use for that bead in the Lennard-Jones combination rules. Once a bead type appears in the Plum coordinate file its corresponding Lennard-Jones parameters must be provided in the Plum parameter setting file.
 
-All bead coordinates (x, y and z) will be wrapped to the center cell automatically in Plum, there is no need to use a "pre-wrapped" coordinate file. However, when simulating a z-direction confined system, the z coordinates of all of the beads must be within the box length in the z direction, which is defined in the Plum topology file. Last, the total charge for all beads much sum up to 0.
+All bead coordinates (x, y and z) will be wrapped to the center cell automatically in Plum, there is no need to use a "pre-wrapped" coordinate file. However, when simulating a z-direction confined system, the z coordinates of all of the beads must be within the box length in the z direction, which is defined in the Plum topology file. The total charge for all beads must sum up to 0. And last, multiple tabs and/or spaces are allowed between the bead information columns.
 
 Plum also allows users to simulate confined systems with charge and/or Lennard-Jones surface sites, and an example of the coordinate file of a confined system is given below.
 
@@ -55,9 +55,11 @@ Example 2:
 11 P 0.5 2.6  2.5  1
 ```
 
-2. 
-3. Surface sites should always be single bead molecules.
-4. Multiple tabs and/or spaces are allowed between the bead information columns.
+The coordinate file for the confined system is very similar to that of the unconfined system, except that, if surface sites are used, their information must appear first in the coordinate file, followed immediately by the surface site counterion information. On top of this, the number of surface sites and surface site counterions much be provided in the Plum parameter setting file (see the section for parameter setting file above). All surface sites must be single bead molecules each having their unique molecule ID. In example 2, the first 4 beads are surface sites and the second 4 beads are the surface site counterions.
+
+Plum also allows polymer chain grafting through the use of bead type. Beads having type `L` will be grafted to the left z plate (z=0), and beads having type `R` will be grafted to the right z plate (z=box length in the z direction). Grafting is realized by applying a Lennard-Jones potential between the plate and the beads to be grafted and the grafting Lennard-Jones potentials must be set in the parameter setting file just like other bead types, so user has control over how strong the grafting is. Example 2 describes an end-grafted 3-mer on the left plate, but in general, arbitrary number of monomers in a polymer can be grafted as long as the correct bead types are set.
+
+
 
 The format of the Plum topology files.
 ---
