@@ -60,10 +60,8 @@ The coordinate file for the confined system is very similar to that of the uncon
 
 Plum also allows polymer chain grafting through the use of bead type. Beads having type `L` will be grafted to the left z plate (z=0), and beads having type `R` will be grafted to the right z plate (z=box length in the z direction). Grafting is realized by applying a Lennard-Jones potential between the plate and the beads to be grafted and the grafting Lennard-Jones potentials must be set in the parameter setting file just like other bead types, so user has control over how strong the grafting is. Example 2 describes an end-grafted 3-mer on the left plate, but in general, arbitrary number of monomers in a polymer can be grafted as long as the correct bead types are set.
 
-
-
-The format of the Plum topology files.
 ---
+### The format of the Plum topology files.
 
 The Plum topology file takes the following format.
 
