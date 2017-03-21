@@ -1,10 +1,12 @@
 Plum reads in three input files:
-1. [Parameter setting file](#TheformatofthePlumparametersettingfiles).
+1. [Parameter setting file](#input_parm).
 2. Starting coordinate file.
 3. Starting topology file.
+
 See the sections below for the detailed descriptions of these files.
 
 ---
+<a name="input_parm"></a>
 ### The format of the Plum parameter setting files
 
 
