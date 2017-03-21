@@ -9,7 +9,7 @@ The format of the Plum parameter setting files
 
 The format of the Plum coordinate files.
 ---
-A generic Plum coordinate file takes the following format.
+The most basic Plum coordinate file takes the following format.
 
 Example 1:
 ```
@@ -26,10 +26,31 @@ The first line is the total number of atoms/beads in the starting configuration.
 ```
 molecule-ID bead-type x y z charge
 ```
-For example, the first three beads in the example coordinate file all have molecule ID 0, Plum will consider them as a linear molecule of length 3 (currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear).
+In example 1, the first three beads in the example coordinate file all have molecule ID 0, Plum will consider them as a linear molecule of length 3 (currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear).
+
+Example 2:
+```
+14
+
+0  Z 1.0 0.0  0.0  1
+1  Z 0.0 1.0  0.0  1
+2  Z 1.0 0.0 10.0  1
+3  Z 1.0 0.0 10.0  1
+4  C 1.0 0.0  2.0 -1
+5  C 0.0 1.0  2.0 -1
+6  C 1.0 0.0  8.0 -1
+7  C 1.0 0.0  8.0 -1
+8  L 0.0 0.0 0.0 -1
+8  P 0.0 2.0 0.0 -1
+8 P 2.0 0.0 0.0 -1
+9  P 1.5 1.0 1.2  1
+10 P 3.1 0.2 0.9  1
+11 P 0.5 2.6 2.5  1
+```
 
 1. Molecule ID should always start from 0.
 2. The counterion information of a charged polymer molecule should always follow immediately after the polymer information as shown in the first example.
+3. Surface sites should always be single bead molecules. 
 
 The format of the Plum topology files.
 ---
