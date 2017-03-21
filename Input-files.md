@@ -22,11 +22,11 @@ Example 1:
 2 P 3.1 0.2 0.9  1
 3 P 0.5 2.6 2.5  1
 ```
-The first line is the total number of atoms/beads in the starting configuration. The second line is intentionally left blank. The bead information starts from the third using the following format:
+The first line is the total number of atoms/beads in the starting configuration. The second line is intentionally left blank. The bead information starts from the third line using the following format:
 ```
 molecule-ID bead-type x y z charge
 ```
-In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3 (currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear). One
+In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a charged 3-mer and its 3 counterions.
 
 Example 2:
 ```
@@ -52,6 +52,7 @@ Example 2:
 2. The counterion information of a charged polymer molecule should always follow immediately after the polymer information as shown in the first example.
 3. Surface sites should always be single bead molecules.
 4. Multiple tabs and/or spaces are allowed between the bead information columns.
+5. All bead charges should add up to 0.
 
 The format of the Plum topology files.
 ---
