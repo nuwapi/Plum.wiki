@@ -27,7 +27,7 @@ The first line is the total number of atoms/beads in the starting configuration.
 molecule-ID bead-type x y z charge
 ```
 
-The molecule IDs have to be integer. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a charged 3-mer and its 3 counterions.
+The molecule IDs have to be integer and must start from 0. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a charged 3-mer and its 3 counterions.
 
 Bead type can be any arbitrary string, only bead type `R` and `L` have predefined meaning to Plum (see example 2 below). The type of a bead determines the Lennard-Jones parameter to use for that bead in the Lennard-Jones combination rules. Once a bead type appears in the Plum coordinate file its corresponding Lennard-Jones parameters must be provided in the Plum parameter setting file.
 
@@ -53,7 +53,6 @@ Example 2:
 11 P 0.5 2.6  2.5  1
 ```
 
-1. Molecule ID should always start from 0.
 2. The counterion information of a charged polymer molecule should always follow immediately after the polymer information as shown in the first example.
 3. Surface sites should always be single bead molecules.
 4. Multiple tabs and/or spaces are allowed between the bead information columns.
