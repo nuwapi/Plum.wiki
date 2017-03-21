@@ -3,8 +3,8 @@ Plum reads in three input files:
 2. A starting coordinate file.
 3. A starting topology file.
 
-# The format of Plum parameter setting files
+### The format of Plum parameter setting files
 
-# The format of Plum coordinate files.
+### The format of Plum coordinate files.
 
-# The format of Plum topology files.
+### The format of Plum topology files.
