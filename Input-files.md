@@ -9,6 +9,7 @@ The format of the Plum parameter setting files
 
 The format of the Plum coordinate files.
 ---
+A generic Plum coordinate file takes the following format:
 ```
 6
 
@@ -18,6 +19,10 @@ The format of the Plum coordinate files.
 1 t4 x4 y4 z4 c4
 2 t5 x5 y5 z5 c5
 3 t6 x6 y6 z6 c6
+```
+The first line is the total number of atoms/beads in the starting configuration. The second line is intentionally left blank. The bead information starts from the third using the following format:
+```
+molecule-ID bead-type x y z charge
 ```
 
 The format of the Plum topology files.
