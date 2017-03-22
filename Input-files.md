@@ -3,7 +3,7 @@ Plum reads in three input files:
 2. [Starting coordinate file](#input_crd).
 3. [Starting topology file](#input_top).
 
-The coordinate and topology files are specified in the parameter setting files, and Plum is executed by `plum-binary < parameter-setting-file` (see [readme](https://github.com/nuowang/Plum/blob/master/README.md#runing-examples)). See the sections below for the detailed descriptions of these files.
+The coordinate and topology files are specified in the parameter setting file, and Plum is executed by `plum-binary < parameter-setting-file` (see [readme](https://github.com/nuowang/Plum/blob/master/README.md#runing-examples)). See the sections below for the detailed descriptions of these files.
 
 ---
 <a name="input_parm"></a>
