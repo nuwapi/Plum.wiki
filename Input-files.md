@@ -12,7 +12,7 @@ The coordinate and topology files are specified in the parameter setting file, a
 
 ---
 <a name="input_crd"></a>
-### The format of the Plum coordinate files.
+### The format of the Plum coordinate files
 
 The most basic Plum coordinate file takes the following format.
 
@@ -66,7 +66,7 @@ Plum also allows polymer chain grafting through the use of bead type. Beads havi
 
 ---
 <a name="input_top"></a>
-### The format of the Plum topology files.
+### The format of the Plum topology files
 
 The Plum topology file takes the following format.
 
