@@ -1,1 +1,1 @@
-[this document explains the structure of the source codes.]
+[This page explains the structure of the source codes.]
