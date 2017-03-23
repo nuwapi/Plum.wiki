@@ -9,6 +9,9 @@ The coordinate and topology files are specified in the parameter setting file, a
 <a name="input_parm"></a>
 ### The format of the Plum parameter setting files
 
+Every line in the Plum input file has the format `flag input-parameter`. The flags are only for human readability and will not be interpreted by Plum, and there can be any number of spaces between the flag and the input parameter. The Plum input file contains several sections, the sections and every line in the sections have to appear **in the specified order** that we will be describing below.
+
+Section 1: basic simulation information.
 ```
 1a_input_coordinate_file        start_crd.dat
 1a_input_topology_file          start_top.dat
@@ -33,6 +36,8 @@ The coordinate and topology files are specified in the parameter setting file, a
 1b_prob_p_random_reptation      0.0
 1b_vp_bin_resolution_in_ul      10
 1b_bead_size_virial_pressure    2.5
+```
+```
 2a1_use_pair_potential          1
 2a2_use_Ewald_potential         1
 2a3_use_bond_potential          0
@@ -41,6 +46,8 @@ The coordinate and topology files are specified in the parameter setting file, a
 2a5_use_dihedral_potential      0
 2a6_use_external_potential      1
 2b1_use_grand_canonical_MC_move 1
+```
+```
 2b1y_chemical_potential_in_kT   -19
 2b1y_gc_deBroglie_prefactor     1
 2b1y_gc_MC_move_frequency       100
