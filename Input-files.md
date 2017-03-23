@@ -13,12 +13,12 @@ Every line in the Plum input file has the format `flag input-parameter`. The fla
 
 Section 1: basic simulation information.
 ```
-1a_input_coordinate_file        start_crd.dat
-1a_input_topology_file          start_top.dat
-1a_prefix_of_output_file_names  result
-1a_total_simulation_steps       1000000000
-1a_equilibrium_steps            1000
-1a_energy_frequency             100
+input_coordinate_file        input_crd.dat
+input_topology_file          input_top.dat
+prefix_of_output_file_names  output
+total_simulation_steps       1000000000
+equilibration_steps          1000
+sampling_frequency           100
 1a_energy_print_frequency       1000
 1a_trajectory_print_frequency   10000
 1a_PBC_dimensions               2
@@ -37,6 +37,10 @@ Section 1: basic simulation information.
 1b_vp_bin_resolution_in_ul      10
 1b_bead_size_virial_pressure    2.5
 ```
+A few notes for section 1:
+`equilibration_steps`: The ensemble averages, such as pressure, will not be collected before the equilibration steps are completed.
+`sampling_frequency`: How often ensemble averages are calculated.
+
 ```
 2a1_use_pair_potential          1
 2a2_use_Ewald_potential         1
@@ -47,6 +51,7 @@ Section 1: basic simulation information.
 2a6_use_external_potential      1
 2b1_use_grand_canonical_MC_move 1
 ```
+
 ```
 2b1y_chemical_potential_in_kT   -19
 2b1y_gc_deBroglie_prefactor     1
