@@ -11,7 +11,7 @@ The coordinate and topology files are specified in the parameter setting file, a
 
 Every line in the Plum input file has the format `flag input-parameter`. The flags are only for human readability and will not be interpreted by Plum, and there can be any number of spaces between the flag and the input parameter. The Plum input file contains several sections, the sections and every line in the sections have to appear **in the specified order** that we will be describing below.
 
-Section 1: basic simulation information.
+#### Section 1 [required fields]: basic simulation information.
 ```
 input_coordinate_file        input_crd.dat
 input_topology_file          input_top.dat
@@ -19,39 +19,63 @@ prefix_of_output_file_names  output
 total_simulation_steps       1000000000
 equilibration_steps          1000
 sampling_frequency           100
-1a_energy_print_frequency       1000
-1a_trajectory_print_frequency   10000
-1a_PBC_dimensions               2
-1b_beta_=_1/kBT                 1
-1b_MC_move_size_in_unit_length  2
-1b_calc_chem_pot                0
-1b_number_of_phantom_beads      8
-1b_number_of_cions              0
-1b_number_of_grafted_chains     2
-1b_number_of_grafted_counterion 24
-1b_prob_b_bead_translation      0.95
-1b_prob_p_COM_translation       0.0
-1b_prob_p_pivot                 0.05
-1b_prob_p_crankshaft            0.0
-1b_prob_p_random_reptation      0.0
-1b_vp_bin_resolution_in_ul      10
-1b_bead_size_virial_pressure    2.5
+sampling_print_frequency     1000
+trajectory_print_frequency   10000
+PBC_dimensions               2
+beta_(1/kBT)                 1
+MC_move_size_in_unit_length  2
+calc_chem_pot                0
+number_of_surface_sites      8
+number_of_surf_counterions   0
+number_of_grafted_chains     2
+number_of_grafted_counterion 24
+prob_b_bead_translation      0.95
+prob_p_COM_translation       0.0
+prob_p_pivot                 0.05
+prob_p_crankshaft            0.0
+prob_p_random_reptation      0.0
+vp_bin_resolution_in_ul      100
+bead_size_virial_pressure    1
 ```
-A few notes for section 1:
-`equilibration_steps`: The ensemble averages, such as pressure, will not be collected before the equilibration steps are completed.
-`sampling_frequency`: How often ensemble averages are calculated.
+The explanations for some of the parameters in section 1 are given below.<br>
+`equilibration_steps`: The ensemble averages, such as pressure, will not be collected before the equilibration steps are completed.<br>
+`sampling_frequency`: How often ensemble averages are calculated.<br>
+`PBC_dimensions`: The number of periodic dimensions of the system. The only allowed values are 3 for bulk and 2 for confined. z is always used as the confined dimension.<br>
+`beta_(1/kBT)`: It is recommended that you use 1 for the value of beta for dimensionless simulations.<br>
+`MC_move_size_in_unit_length`: Determines how much a molecule is translated or rotated in each MC move. It is recommended to use a value similar to the diameter of your bead/monomer.<br>
+`calc_chem_pot`: A boolean number. 1 for calculating chemical potential using Widom insertion, this cannot be used together with grand canonical simulations; 0 for not calculation chemical potential.<br>
+`number_of_surface_sites`: The number of fixed surface sites.<br>
+`number_of_surf_counterions`: The number of counterions for the surface sites.<br>
+`number_of_grafted_chains`: The grafted chains will not be deleted by the grand canonical routines.<br>
+`number_of_grafted_counterion`: The number of counterions for grafted chains, they also will not be deleted by grand canonical routines.<br>
+`prob_b_bead_translation`: The probability to perform a translational MC move for a single-bead molecule.<br>
+`prob_p_COM_translation`: The probability to perform a center of mass translational MC move for a multi-bead molecule.<br>
+`prob_p_pivot`: The probability to perform a pivot MC move for a linear multi-bead molecule.<br>
+`prob_p_crankshaft`: The probability to perform a crankshaft MC move for a linear multi-bead molecule (this move is current not up to date with all the other Plum functionalities, use with caution).<br>
+`prob_p_random_reptation`: The probability to perform a reptation MC move for a linear multi-bead molecule.<br>
+Note that all five of the above probabilities should add up to 1!<br>
+`vp_bin_resolution_in_ul` and `bead_size_virial_pressure` are deprecated parameters for an older pressure calculation routine, please ignore them and leave them as is.
 
+#### Section 2 [required fields]: force field and grand canonical MC information.
 ```
-2a1_use_pair_potential          1
-2a2_use_Ewald_potential         1
-2a3_use_bond_potential          0
-2a7_use_rigid_bond              1
-2a4_use_angle_potential         0
-2a5_use_dihedral_potential      0
-2a6_use_external_potential      1
-2b1_use_grand_canonical_MC_move 1
+use_pair_potential          1
+use_Ewald_potential         1
+use_bond_potential          0
+use_rigid_bond              1
+use_angle_potential         0
+use_dihedral_potential      0
+use_external_potential      1
+use_grand_canonical_MC_move 1
 ```
+The explanations for the parameters in section 2 are given below.<br>
+`use_pair_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.<br>
+`use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.<br>
+`use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.<br>
+`use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.<br>
 
+For every function that is selected (given value 1) in section 2, the corresponding parameters of that function have to be specified in section 3 and in the exact same order as the order of their appearances in section 2.
+
+#### Section 3 [optional field]
 ```
 2b1y_chemical_potential_in_kT   -19
 2b1y_gc_deBroglie_prefactor     1
