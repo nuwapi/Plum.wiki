@@ -58,7 +58,7 @@ Note that all five of the above probabilities should add up to 1!<br>
 
 #### Section 2 [required fields]: force field and grand canonical MC information.
 ```
-use_pair_potential          1
+use_short_range_potential   1
 use_Ewald_potential         1
 use_bond_potential          0
 use_rigid_bond              1
@@ -68,14 +68,15 @@ use_external_potential      1
 use_grand_canonical_MC_move 1
 ```
 The explanations for the parameters in section 2 are given below.<br>
-`use_pair_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.<br>
+`use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.<br>
 `use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.<br>
 `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.<br>
 `use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.<br>
 
-For every function that is selected (given value 1) in section 2, the corresponding parameters of that function have to be specified in section 3 and in the exact same order as the order of their appearances in section 2.
+For every function that is selected (given value 1) in section 2, the corresponding parameters of that function have to be specified in section 3 and in the **exact same order** as the order of their appearances described below.
 
-#### Section 3 [optional field]
+#### Section 3 [optional fields]
+##### Parameters required if `use_grand_canonical_MC_move` is set to 1.
 ```
 2b1y_chemical_potential_in_kT   -19
 2b1y_gc_deBroglie_prefactor     1
@@ -84,24 +85,35 @@ For every function that is selected (given value 1) in section 2, the correspond
 2b1y_gc_bead_charge_in_e        -1
 2b1y_gc_bead_symbol             P
 2b1y_no_of_CBMC_trials          10
-2a1y_pair_potential_type        TruncatedLJ
-2a1y_LJ_cutoff                  -1
-2a1y_LJ_symbol                  P
-2a1y_LJ_sigma                   2.5
-2a1y_LJ_epsilon                 0.1
-2a1y_LJ_symbol                  L
-2a1y_LJ_sigma                   2.5
-2a1y_LJ_epsilon                 0.1
-2a1y_LJ_symbol                  R
-2a1y_LJ_sigma                   2.5
-2a1y_LJ_epsilon                 0.1
-2a1y_LJ_symbol                  C
-2a1y_LJ_sigma                   2.5
-2a1y_LJ_epsilon                 0.1
-2a1y_LJ_symbol                  Z
-2a1y_LJ_sigma                   2.5
-2a1y_LJ_epsilon                 0.0
-2a1y_end_flag                   end
+```
+
+##### Parameters required if `use_short_range_potential` is set to 1.
+
+Currently, Plum has two types of short-range potentials, the hard sphere potential and the Lennard-Jones potential. Use the following fields to specify a hard sphere potential:
+```
+pair_potential_type        HardSphere
+bead_type_1                A
+radius_for_type_1          1.25
+bead_type_2                BB
+radius_for_type_2          1.25
+bead_type_3                Cat
+radius_for_type_3          1.25
+end_flag                   end
+```
+Remember to provide the bead radii for every bead type, e.g. `A`, `BB`, `Cat`, you used in your coordinate file (see coordinate input file section). Use the following fields to specify a Lennard-Jones potential:
+```
+pair_potential_type        TruncatedLJ
+LJ_cutoff                  10
+bead_type_1                A
+sigma_for_type_1           2.5
+epsilon_for_type_1         0.1
+bead_type_2                BB
+sigma_for_type_2           2.5
+epsilon_for_type_2         0.1
+end_flag                   end
+```
+
+```
 2a2y_Ewald_potential_type       Coul
 2a2y_Bjerrum_length_in_ul       7
 2a2y_dielectric_constant        80
