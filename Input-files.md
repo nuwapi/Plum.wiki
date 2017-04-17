@@ -1,5 +1,3 @@
-**[This wiki page is still under construction. The complete version will be up and running soon.]**
-
 Plum reads in three input files:
 1. [Parameter setting file](#input_parm).
 2. [Starting coordinate file](#input_crd).
@@ -11,7 +9,7 @@ The coordinate and topology files are specified in the parameter setting file, a
 <a name="input_parm"></a>
 ### The format of the Plum parameter setting files
 
-Every line in the Plum input file has the format `flag input-parameter`. The flags are only for human readability and will not be interpreted by Plum, and there can be any number of spaces between the flag and the input parameter. The Plum input file contains several sections, the sections and every line in the sections have to appear **in the specified order** that we will be describing below.
+Every line in the Plum parameter setting file has the format `flag input-parameter`. **The flags are only for human readability and will not be interpreted by Plum**. There can be any number of spaces between the flag and the input parameter and there should be no space after the input parameter. The Plum parameter setting file contains several sections, the sections and every line in the sections **have to appear in the specified order** that we will be describing below.
 
 #### Section 1 [required fields]: basic simulation information.
 ```
@@ -40,23 +38,24 @@ vp_bin_resolution_in_ul      100
 bead_size_virial_pressure    1
 ```
 The explanations for some of the parameters in section 1 are given below.<br>
-`equilibration_steps`: The ensemble averages, such as pressure, will not be collected before the equilibration steps are completed.<br>
-`sampling_frequency`: How often ensemble averages are calculated.<br>
-`PBC_dimensions`: The number of periodic dimensions of the system. The only allowed values are 3 for bulk and 2 for confined. z is always used as the confined dimension.<br>
-`beta_(1/kBT)`: It is recommended that you use 1 for the value of beta for dimensionless simulations.<br>
-`MC_move_size_in_unit_length`: Determines how much a molecule is translated or rotated in each MC move. It is recommended to use a value similar to the diameter of your bead/monomer.<br>
-`calc_chem_pot`: A boolean number. 1 for calculating chemical potential using Widom insertion, this cannot be used together with grand canonical simulations; 0 for not calculation chemical potential.<br>
-`number_of_surface_sites`: The number of fixed surface sites.<br>
-`number_of_surf_counterions`: The number of counterions for the surface sites.<br>
-`number_of_grafted_chains`: The grafted chains will not be deleted by the grand canonical routines.<br>
-`number_of_grafted_counterion`: The number of counterions for grafted chains, they also will not be deleted by grand canonical routines.<br>
-`prob_b_bead_translation`: The probability to perform a translational MC move for a single-bead molecule.<br>
-`prob_p_COM_translation`: The probability to perform a center of mass translational MC move for a multi-bead molecule.<br>
-`prob_p_pivot`: The probability to perform a pivot MC move for a linear multi-bead molecule.<br>
-`prob_p_crankshaft`: The probability to perform a crankshaft MC move for a linear multi-bead molecule (this move is current not up to date with all the other Plum functionalities, use with caution).<br>
-`prob_p_random_reptation`: The probability to perform a reptation MC move for a linear multi-bead molecule.<br>
-Note that all five of the above probabilities should add up to 1!<br>
-`vp_bin_resolution_in_ul` and `bead_size_virial_pressure` are deprecated parameters for an older pressure calculation routine, please ignore them and leave them as is.
+* `equilibration_steps`: The ensemble averages, such as pressure, will not be calculated before the equilibration steps are completed.
+* `sampling_frequency`: How often ensemble averages are calculated.
+* `PBC_dimensions`: The number of periodic dimensions of the system. The only allowed values are **3 for bulk** and **2 for confined**. When running a confined simulation, z is always used as the confined dimension.
+* `beta_(1/kBT)`: It is highly recommended that you use 1 for the value of beta for dimensionless simulations.
+* `MC_move_size_in_unit_length`: Determines how much a molecule is translated or rotated in each MC move. It is recommended to use a value on the same scale as the diameter of your bead/monomer.
+* `calc_chem_pot`: A boolean number. 1 for calculating chemical potential using Widom insertion, **this cannot be used together with grand canonical simulation**; 0 for not calculating chemical potential.
+* `number_of_surface_sites`: The number of fixed surface sites.
+* `number_of_surf_counterions`: The number of counterions used for the fixed surface sites.
+* `number_of_grafted_chains`: The number of grafted chains. The grafted chains will not be deleted by the grand canonical routines.
+* `number_of_grafted_counterion`: The number of counterions for grafted chains, they also will not be deleted by grand canonical routines.<br>
+**Please refer to the Plum coordinate file section for how to specify surface sites and grafted chains properly.**
+* `prob_b_bead_translation`: The probability to perform a translational MC move for a single-bead molecule, e.g. an ion.
+* `prob_p_COM_translation`: The probability to perform a center of mass translational MC move for a multi-bead molecule.
+* `prob_p_pivot`: The probability to perform a pivot MC move for a linear multi-bead molecule.
+* `prob_p_crankshaft`: The probability to perform a crankshaft MC move for a linear multi-bead molecule (this move is current not up to date with all the other Plum functionalities, use with caution!).
+* `prob_p_random_reptation`: The probability to perform a reptation MC move for a linear multi-bead molecule.<br>
+**Note that the above five probability parameters should add up to 1!**
+* `vp_bin_resolution_in_ul` and `bead_size_virial_pressure` are deprecated parameters for an older pressure calculation routine, please ignore them and leave them as is.
 
 #### Section 2 [required fields]: force field and grand canonical MC information.
 ```
@@ -69,13 +68,13 @@ use_dihedral_potential      0
 use_external_potential      1
 use_grand_canonical_MC_move 1
 ```
-The explanations for the parameters in section 2 are given below.<br>
-`use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.<br>
-`use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.<br>
-`use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.<br>
-`use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.<br>
+The explanations for the parameters in section 2 are given below.
+* `use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.
+* `use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.
+* `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.
+* `use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.
 
-For every function that is selected (given value 1) in section 2, the corresponding parameters of that function have to be specified in section 3 and in the **exact same order** as the order of their appearances described below.
+For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and in the **exact same order** as the order of their appearances described below.
 
 #### Section 3 [optional fields]
 ##### Parameters required if `use_grand_canonical_MC_move` is set to 1.
