@@ -97,7 +97,7 @@ no_of_CBMC_trials            10
 
 ##### Parameters required if `use_short_range_potential` is set to 1.
 
-Currently, Plum has two types of short-range potentials, the **hard sphere potential** and the **Lennard-Jones potential**. Only one short-range potential can be used in a simulation. Include the following lines if you choose the hard sphere potential:
+Currently, Plum has two types of short-range potentials, the **hard sphere potential** and the **12-6 Lennard-Jones potential**.  Only one short-range potential can be used in a simulation. Include the following lines if you choose the hard sphere potential:
 ```
 short_range_potential_type   HardSphere
 bead_type_1                  A
@@ -117,15 +117,15 @@ Include the following lines if you choose the Lennard-Jones potential:
 short_range_potential_type   TruncatedLJ
 LJ_cutoff                    10
 bead_type_1                  A
-sigma_for_bead_type_1        2.5
+sigma_for_bead_type_1        2.22724679535
 epsilon_for_bead_type_1      0.1
 bead_type_2                  BB
-sigma_for_bead_type_2        2.5
+sigma_for_bead_type_2        2.22724679535
 epsilon_for_bead_type_2      0.1
 end_flag                     end
 ```
 * `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the **repulsive Lennard-Jones**. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the distance between the centers of two atoms is smaller than the cutoff.
-* `bead_type`, `sigma_for_bead_type` and `epsilon_for_bead_type`: Similar to the hard sphere case, list ALL of the bead types that appear in the simulation followed by the sigma and epsilon Lennard-Jones parameters for that bead type. Plum calculates the Lennard-Jones interactions between two beads using the [mixing rules](https://en.wikipedia.org/wiki/Combining_rules#Combining_rules_for_the_Lennard-Jones_potential).
+* `bead_type`, `sigma_for_bead_type` and `epsilon_for_bead_type`: Similar to the hard sphere case, list ALL of the bead types that appear in the simulation followed by the sigma and epsilon Lennard-Jones parameters for that bead type. Plum calculates the Lennard-Jones interactions between two beads using the [mixing rules](https://en.wikipedia.org/wiki/Combining_rules#Combining_rules_for_the_Lennard-Jones_potential). **The sigma value can be converted to the diameter of a bead (energy minimum) by d = 2^(1/6)sigma**, e.g. for a bead of diameter 2.5, the sigma value should be 2.22724679535. Sigmas are in unit length, epsilons are in kT.
 * `end_flag`: Be sure to include the end flag.
 
 ##### Parameters required if `use_Ewald_potential` is set to 1.
@@ -165,7 +165,7 @@ rigid_bond_length            2.5
 
 ##### Parameters required if `use_external_potential` is set to 1.
 
-Currently, to confined the molecules within a slit along z, Plum applies two walls at z=0 and z=z_box_length. The walls each exerts a uniform Lennard-Jones potential to the molecules in between.
+Currently, to confined the molecules within a slit along z, Plum applies two walls at z=0 and z=z_box_length. The walls each exerts a uniform [9-3 Lennard-Jones](http://www.sklogwiki.org/SklogWiki/index.php/9-3_Lennard-Jones_potential) potential to the molecules in between.
 ```
 external_potential_type      TruncatedLJWall
 LJ_cutoff                    -1
@@ -173,22 +173,27 @@ wall_sigma                   0.99212565748
 wall_epsilon                 0.1
 bead_type_1                  A
 sigma_for_bead_type_1        0.99212565748
-epsilon_bead_type_1          0.1
+epsilon_for_bead_type_1      0.1
 bead_type_2                  BB
 sigma_for_bead_type_2        0.99212565748
-epsilon_bead_type_2          10
+epsilon_for_bead_type_2      10
 end_flag                     end
 ```
 * `external_potential_type`: Only "**TruncatedLJWall**" is an legitimate option.
-* `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the **repulsive Lennard-Jones**. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the shortest distance between the atom center and the wall is smaller than the cutoff.
+* `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the repulsive Lennard-Jones. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the shortest distance between the atom center and the wall is smaller than the cutoff.
+* `wall_sigma` and `wall_epsilon`: Deprecated functions that are no longer in use. While they have to be included here, the actual input values do not matter.
+* `bead_type`, `sigma_for_bead_type` and `epsilon_for_bead_type`: List ALL of the bead types that appear in the simulation followed by the sigma and epsilon Lennard-Jones parameters for that bead type. Plum does not use the mixing rules for 9-3 Lennard-Jones interactions. **The sigma value can be converted to the radius of a bead (energy minimum) by r = 2^(1/3)sigma**, e.g. for a bead of radius 1.25, the sigma value should be 0.99212565748. Sigmas are in unit length, epsilons are in kT.
+* `end_flag`: Be sure to include the end flag.
+
+**NOTE: For any bead that has type "R" or "L" (special types for the "grafted" beads), the external potential will automatically apply the repulsive part of the 9-3 Lennard-Jones potential (ignoring cutoff) plus a [FENE potential](http://lammps.sandia.gov/doc/bond_fene.html) to prevent the bead from leaving the right (z=z_box_length) or the left (z=0) wall.** "FENE" potential here refers only to the first term in the above reference, and the K and R0 parameters are set to be 1 and 3r in the Plum source code, r being the radius of a bead.
 
 ---
 <a name="input_crd"></a>
 ### The format of the Plum coordinate files
 
-The most basic Plum coordinate file takes the following format.
+A basic Plum coordinate file takes the following format:
 
-Example 1:
+**Example 1**
 ```
 6
 
@@ -204,15 +209,15 @@ The first line is the total number of atoms/beads in the starting configuration.
 molecule-ID bead-type x y z charge
 ```
 
-The molecule IDs have to be sequential positive integer starting from 0. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3. Currently, Plum cannot handle branched molecules, so all multi-bead molecules are considered linear. The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a negatively charged 3-mer and its 3 counterions. It is important to note that the information of the counterions of a polymer must always immediately follow the polymer information as shown in example 1. In reality, counterions are free to interact with any of the polymers in the system, and restricting the coordinate file format in this way is solely for purpose of easy manipulation of coordinate data arrays in the grand canonical simulation routines.
+The molecule IDs have to be sequential positive integers starting from 0. In example 1, the first three beads all have molecule ID 0, Plum will consider them as a linear molecule of length 3 (currently, Plum cannot handle branched molecules, all multi-bead molecules are considered linear). The last three lines in example 1 are three individual molecules each containing 1 atom. In fact, example 1 represents a negatively charged 3-mer and its 3 counterions. It is important to note that **the information of the counterions of a polymer must always immediately follow the polymer information** as shown in example 1. In reality, counterions are free to interact with any of the polymers in the system, and restricting the coordinate file format in this way is solely for purpose of easy manipulation of coordinate data arrays in the grand canonical simulation routines.
 
-Bead type can be any arbitrary string, only bead types `R` and `L` have predefined meaning to Plum (see example 2 below). The type of a bead determines the Lennard-Jones parameter to use for that bead in the Lennard-Jones combination rules. Once a bead type appears in the Plum coordinate file its corresponding Lennard-Jones parameters must be provided in the Plum parameter setting file.
+Bead type can be any arbitrary string of letters with no space. Only bead types "R" and "L" have predefined meaning to Plum (see the parameter setting file section and example 2). The type of a bead determines the short-range and external potential parameters to use for that bead. Once a bead type appears in the Plum coordinate file its corresponding potential parameters must be provided in the Plum parameter setting file.
 
-All bead coordinates (x, y and z) will be wrapped to the center cell automatically in Plum, there is no need to use a "pre-wrapped" coordinate file. However, when simulating a z-direction confined system, the z coordinates of all of the beads must be within the box length in the z direction, which is defined in the Plum topology file. The total charge for all beads must sum up to 0. And last, multiple tabs and/or spaces are allowed between the bead information columns.
+All bead coordinates (x, y and z) will be wrapped to the center cell automatically in Plum, there is no need to use a "pre-wrapped" coordinate file. However, when simulating a z-direction confined system, the z coordinates of all of the beads must stay within the box length in the z direction, which is defined in the Plum topology file. The total charge for all beads must sum up to 0. And last, multiple tabs and/or spaces are allowed between the bead information columns.
 
-Plum also allows users to simulate confined systems with charge and/or Lennard-Jones surface sites, and an example of the coordinate file of a confined system is given below.
+Plum also allows users to simulate confined systems with charged and/or Lennard-Jones surface sites, and an example of the coordinate file of a confined system with surface sites is given below.
 
-Example 2:
+**Example 2**
 ```
 14
 
@@ -232,9 +237,9 @@ Example 2:
 11 P 0.5 2.6  2.5  1
 ```
 
-The coordinate file for the confined system is very similar to that of the unconfined system, except that the following information has to appear at the beginning of the coordinate file in the specified order: surface sites, surface site counterions, grafted chains, grafted chain counterions. Note that all grafted chains should appear together before all of their counterions instead of in the previously mentioned chain-counterions-chain-counterions ordering, this rule only applies to grafted chains. On top of this, the number of surface sites, surface site counterions, grafted chains and grafted chain counterions must be provided in the Plum parameter setting file (see the section for parameter setting file above). All surface sites must be single bead molecules each having their unique molecule ID. In example 2, the first 4 beads are surface sites and the second 4 beads are the surface site counterions.
+The coordinate file for the confined system is very similar to that of the bulk system, except that the following information has to appear at the beginning of the coordinate file **in the specified order: surface sites, surface site counterions, grafted chains, grafted chain counterions**. Note that, all grafted chains should appear together before all of their counterions instead of the previously mentioned chain-counterions-chain-counterions ordering. This rule only applies to grafted chains! On top of this, the number of surface sites, surface site counterions, grafted chains and grafted chain counterions must be provided in the Plum parameter setting file (see the section for parameter setting file above). All surface sites must be single bead molecules each having their unique molecule ID. In example 2, the first 4 beads are surface sites and the second 4 beads are the surface site counterions.
 
-Plum also allows polymer chain grafting through the use of bead type. Beads having type `L` will be grafted to the left z plate (z=0), and beads having type `R` will be grafted to the right z plate (z=box length in the z direction). Grafting is realized by applying a Lennard-Jones potential between the plate and the beads to be grafted and the grafting Lennard-Jones potentials must be set in the parameter setting file just like other bead types, so user has control over how strong the grafting is. Example 2 describes an end-grafted 3-mer on the left plate, but in general, arbitrary number of monomers in a polymer can be grafted as long as the correct bead types are set.
+Plum allows polymer chain grafting through the use of bead type. Beads having type "L" will be grafted to the left z plate (z=0), and beads having type "R" will be grafted to the right z plate (z=z_box_length). Grafting is realized by applying a repulsive Lennard-Jones potential and a FENE potential (see parameter setting file section) between the plate and the beads to be grafted. **Grafting should always be used with the "TruncatedLJWall" external potential and not with the "HardWall" external potential.** Example 2 describes an end-grafted 3-mer on the left plate, but in general, arbitrary number of monomers in a polymer can be grafted as long as the correct bead types are set.
 
 ---
 <a name="input_top"></a>
@@ -256,4 +261,4 @@ diheds
 -1
 ```
 
-All of the entries in the topology file are explained by the flags before them. A few things to note are, first, the box lengths are unitless, but their scales should be consistent with your bead radius and bond length. Second, the flags, such as `TotNoOfBeads:`, must be present but their contents are solely for human readability. The topology information must be given in the order shown above and Plum will only read the second value from row 1 to 5. Third, currently, Plum does not use bond, angle and dihedral angle information, please leave those field as what is shown in the example. These fields are placeholders for the future implementations in Plum.
+All of the parameters in the topology file are explained by the flags before them. A few things to note are, first, the box lengths are in unit length. Second, the flags, such as `TotNoOfBeads:`, must be present but their contents are solely for human readability. The topology information must be given in the order shown above and Plum will only read the second value from row 1 to 5. Third, currently, Plum does not use bond, angle and dihedral angle information, please leave those field as what is shown in the example. These fields are placeholders for the future implementations in Plum.
