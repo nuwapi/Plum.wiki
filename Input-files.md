@@ -9,7 +9,7 @@ The coordinate and topology files are specified in the parameter setting file, a
 <a name="input_parm"></a>
 ### The format of the Plum parameter setting files
 
-Every line in the Plum parameter setting file has the format `flag input-parameter`. **The flags are only for human readability and will not be interpreted by Plum**. There can be any number of spaces between the flag and the input parameter and there should be no space after the input parameter. The Plum parameter setting file contains several sections, the sections and every line in the sections **have to appear in the specified order** that we will be describing below.
+Every line in the Plum parameter setting file has the format `flag input-parameter`. **The flags are only for human readability and will not be interpreted by Plum**. There can be any number of spaces between the flag and the input parameter and there should be no space within a flag or after the input parameter. The Plum parameter setting file contains several sections, the sections and every line in the sections **have to appear in the specified order** that we will be describing below.
 
 #### Section 1 [required fields]: basic simulation information.
 ```
@@ -59,14 +59,14 @@ The explanations for some of the parameters in section 1 are given below.<br>
 
 #### Section 2 [required fields]: force field and grand canonical MC information.
 ```
-use_short_range_potential   1
-use_Ewald_potential         1
-use_bond_potential          0
-use_rigid_bond              1
-use_angle_potential         0
-use_dihedral_potential      0
-use_external_potential      1
-use_grand_canonical_MC_move 1
+use_short_range_potential    1
+use_Ewald_potential          1
+use_bond_potential           0
+use_rigid_bond               1
+use_angle_potential          0
+use_dihedral_potential       0
+use_external_potential       1
+use_grand_canonical_MC_move  1
 ```
 The explanations for the parameters in section 2 are given below.
 * `use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.
@@ -74,19 +74,26 @@ The explanations for the parameters in section 2 are given below.
 * `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.
 * `use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.
 
-For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and in the **exact same order** as the order of their appearances described below.
+For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and **in the exact same order as the order of their appearances described below**.
 
 #### Section 3 [optional fields]
 ##### Parameters required if `use_grand_canonical_MC_move` is set to 1.
 ```
-2b1y_chemical_potential_in_kT   -19
-2b1y_gc_deBroglie_prefactor     1
-2b1y_gc_MC_move_frequency       100
-2b1y_gc_chain_length            1
-2b1y_gc_bead_charge_in_e        -1
-2b1y_gc_bead_symbol             P
-2b1y_no_of_CBMC_trials          10
+chemical_potential_in_kT     -19
+deBroglie_prefactor          1
+GCMC_move_frequency          100
+chain_length                 1
+bead_charge_in_e             -1
+bead_symbol                  P
+no_of_CBMC_trials            10
 ```
+* `chemical_potential_in_kT`: The chemical potential for the polymer or ion to be inserted/deleted in an infinite bulk phase. This chemical potential is defined in [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) Eq. (5.6.5).
+* `deBroglie_prefactor`: The cube of the [thermal de Broglie wavelength](https://en.wikipedia.org/wiki/Thermal_de_Broglie_wavelength), usually set to 1.
+* `GCMC_move_frequency`: How often a grand canonical MC move is performed compared to a translational or rotational MC move. An input value X means performing 1 GCMC move every X MC moves.
+* `chain_length`: The length of the polymer chain to be inserted/deleted. Length 1 means neutral spheres or ions.
+* `bead_charge_in_e`: The charge on a bead in the chain. The current implementation assigns this value to every bead in the chain. If this value is not 0, the chain along with its counterions will be inserted/deleted together.
+* `bead_symbol`: A short string, e.g. "P" or "Pol", to identify the bead type. This symbol controls what short-range potential (Lennard-Jones) parameters to be assigned to the inserted/deleted chains. In the current implementation, both the chain and its counterions have the same symbol.
+* `no_of_CBMC_trials`: The number of configurational-bias MC (CBMC) trials. It has to be a positive integer, if set to 1 Plum performs unbiased random insertion. The theory behind CBMC chain insertion/deletion can be found in [B. Smit. Molecular Physics. 1995. 85(1): 153-172.](https://infoscience.epfl.ch/record/200758/files/smi952.pdf).
 
 ##### Parameters required if `use_short_range_potential` is set to 1.
 
