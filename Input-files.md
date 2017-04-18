@@ -84,58 +84,82 @@ deBroglie_prefactor          1
 GCMC_move_frequency          100
 chain_length                 1
 bead_charge_in_e             -1
-bead_symbol                  P
+bead_type                    P
 no_of_CBMC_trials            10
 ```
-* `chemical_potential_in_kT`: The chemical potential for the polymer or ion to be inserted/deleted in an infinite bulk phase. This chemical potential is defined in [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) Eq. (5.6.5).
+* `chemical_potential_in_kT`: The chemical potential for the polymer or ion to be inserted/deleted in an infinite bulk phase. This chemical potential is defined in the book by [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) Eq. (5.6.5).
 * `deBroglie_prefactor`: The cube of the [thermal de Broglie wavelength](https://en.wikipedia.org/wiki/Thermal_de_Broglie_wavelength), usually set to 1.
 * `GCMC_move_frequency`: How often a grand canonical MC move is performed compared to a translational or rotational MC move. An input value X means performing 1 GCMC move every X MC moves.
 * `chain_length`: The length of the polymer chain to be inserted/deleted. Length 1 means neutral spheres or ions.
 * `bead_charge_in_e`: The charge on a bead in the chain. The current implementation assigns this value to every bead in the chain. If this value is not 0, the chain along with its counterions will be inserted/deleted together.
-* `bead_symbol`: A short string, e.g. "P" or "Pol", to identify the bead type. This symbol controls what short-range potential (Lennard-Jones) parameters to be assigned to the inserted/deleted chains. In the current implementation, both the chain and its counterions have the same symbol.
+* `bead_type`: A short string made of letters and no space, e.g. "P" or "Pol", to identify the bead type. This string controls what short-range potential parameters to be assigned to the inserted/deleted chains. In the current implementation, both the chain and its counterions have the same type.
 * `no_of_CBMC_trials`: The number of configurational-bias MC (CBMC) trials. It has to be a positive integer, if set to 1 Plum performs unbiased random insertion. The theory behind CBMC chain insertion/deletion can be found in [B. Smit. Molecular Physics. 1995. 85(1): 153-172.](https://infoscience.epfl.ch/record/200758/files/smi952.pdf).
 
 ##### Parameters required if `use_short_range_potential` is set to 1.
 
-Currently, Plum has two types of short-range potentials, the hard sphere potential and the Lennard-Jones potential. Use the following fields to specify a hard sphere potential:
+Currently, Plum has two types of short-range potentials, the **hard sphere potential** and the **Lennard-Jones potential**. Only one short-range potential can be used in a simulation. Include the following lines if you choose the hard sphere potential:
 ```
-pair_potential_type        HardSphere
-bead_type_1                A
-radius_for_type_1          1.25
-bead_type_2                BB
-radius_for_type_2          1.25
-bead_type_3                Cat
-radius_for_type_3          1.25
-end_flag                   end
+short_range_potential_type   HardSphere
+bead_type_1                  A
+radius_for_bead_type_1       1.25
+bead_type_2                  BB
+radius_for_bead_type_2       1.25
+bead_type_3                  Cat
+radius_for_bead_type_3       1.25
+end_flag                     end
 ```
-Remember to provide the bead radii for every bead type, e.g. `A`, `BB`, `Cat`, you used in your coordinate file (see coordinate input file section). Use the following fields to specify a Lennard-Jones potential:
+* `short_range_potential_type`: The name for the short-range potential. Currently, only "**HardSphere**" and "**TruncatedLJ**" are legitimate options.
+* `bead_type` and `radius_for_bead_type`: In the above demonstrated manner, list ALL of the bead types that appear in the simulation followed by the hard sphere radius of that bead type. Radii are in unit length.
+* `end_flag`: Be sure to include the end flag exactly as what is shown above to inform Plum to move on to the parameters for the next potential.
+
+Include the following lines if you choose the Lennard-Jones potential:
 ```
-pair_potential_type        TruncatedLJ
-LJ_cutoff                  10
-bead_type_1                A
-sigma_for_type_1           2.5
-epsilon_for_type_1         0.1
-bead_type_2                BB
-sigma_for_type_2           2.5
-epsilon_for_type_2         0.1
-end_flag                   end
+short_range_potential_type   TruncatedLJ
+LJ_cutoff                    10
+bead_type_1                  A
+sigma_for_bead_type_1        2.5
+epsilon_for_bead_type_1      0.1
+bead_type_2                  BB
+sigma_for_bead_type_2        2.5
+epsilon_for_bead_type_2      0.1
+end_flag                     end
 ```
+* `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the **repulsive Lennard-Jones**. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the distance between the centers of two atoms is smaller than the cutoff.
+* `bead_type`, `sigma_for_bead_type` and `epsilon_for_bead_type`: Similar to the hard sphere case, list ALL of the bead types that appear in the simulation followed by the sigma and epsilon Lennard-Jones parameters for that bead type. Plum calculates the Lennard-Jones interactions between two beads using the [mixing rules](https://en.wikipedia.org/wiki/Combining_rules#Combining_rules_for_the_Lennard-Jones_potential).
+* `end_flag`: Be sure to include the end flag.
+
+##### Parameters required if `use_Ewald_potential` is set to 1.
 
 ```
-2a2y_Ewald_potential_type       Coul
-2a2y_Bjerrum_length_in_ul       7
-2a2y_dielectric_constant        80
-2a2y_Ewald_alpha                0.001
-2a2y_use_dipole_correction      1
-2a7y_rigid_bond_length          2.5
-2a6y_external_potential_type    TruncatedLJWall
-2a6y_LJ_cutoff                  -1
-2a6y_LJ_wall_sigma              0.99212565748 
-2a6y_LJ_wall_epsilon            0.1
-2a6y_LJ_symbol                  P
-2a6y_LJ_sigma                   0.99212565748
-2a6y_LJ_epsilon                 0.1
-2a1y_LJ_symbol                  L
+Ewald_potential_type         Coul
+Bjerrum_length               7
+dielectric_constant          80
+Ewald_alpha                  0.001
+use_dipole_correction        1
+```
+* `Ewald_potential_type`: Currently, Plum only calculate electrostatic interactions using Ewald summation. "**Coul**" is the only legitimate option for this flag.
+* `Bjerrum_length`: A real number in unit length. If angstrom is considered as the unit length, a value of 7 represents room temperature.
+* `dielectric_constant`: The unitless dielectric constant of matter. A value of 80 represents water.
+* `Ewald_alpha`: The alpha parameter used in Ewald summation, its introduction can be found in the book by [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) page 294.
+* `use_dipole_correction`: A boolean number. Please use 0 (do not include dipole correction) for bulk simulations and 1 (include dipole correction) for confined simulations. The form of the dipole correction can be found in the book by [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) Eq. (12.4.5).
+
+##### Parameters required if `use_rigid_bond` is set to 1.
+
+This is a mostly deprecated option, it was developed for simplifying the MC moves of polymers of fixed bond lengths. Please always provide 1 for `use_rigid_bond` and include the following line in section 3. If flexible bonds are requested, they will overwrite the rigid bond option.
+```
+rigid_bond_length            2.5
+```
+* `rigid_bond_length`: The bond length or segment length of your polymer in unit length.
+
+```
+external_potential_type    TruncatedLJWall
+LJ_cutoff                  -1
+LJ_wall_sigma              0.99212565748 
+LJ_wall_epsilon            0.1
+LJ_symbol                  P
+LJ_sigma                   0.99212565748
+LJ_epsilon                 0.1
+LJ_symbol                  L
 2a1y_LJ_sigma                   0.99212565748
 2a1y_LJ_epsilon                 10
 2a1y_LJ_symbol                  R
