@@ -71,7 +71,7 @@ use_grand_canonical_MC_move  1
 The explanations for the parameters in section 2 are given below.
 * `use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential. **NOTE: The use of an external potential identifies the simulation as a confined simulation (as opposed to bulk), flags like `PBC_dimensions` and `use_dipole_correction` have to be changed accordingly.**
 * `use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.
-* `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.
+* `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. **Please always provide 0 for these parameters**.
 * `use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.
 
 **NOTE: For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and in the exact same order as the order of their appearances described below.**
@@ -108,7 +108,7 @@ bead_type_3                  Cat
 radius_for_bead_type_3       1.25
 end_flag                     end
 ```
-* `short_range_potential_type`: The name for the short-range potential. Currently, only "**HardSphere**" and "**TruncatedLJ**" are legitimate options.
+* `short_range_potential_type`: The name for the short-range potential. Currently, only "**HardSphere**" and "**TruncatedLJ**" are legitimate options. **Note that "HardSphere" is not compatible with pressure calculations**.
 * `bead_type` and `radius_for_bead_type`: In the above demonstrated manner, list ALL of the bead types that appear in the simulation followed by the hard sphere radius of that bead type. Radii are in unit length.
 * `end_flag`: Be sure to include the end flag exactly as what is shown above to inform Plum to move on to the parameters for the next potential.
 
@@ -165,11 +165,26 @@ rigid_bond_length            2.5
 
 ##### Parameters required if `use_external_potential` is set to 1.
 
-Currently, to confined the molecules within a slit along z, Plum applies two walls at z=0 and z=z_box_length. The walls each exerts a uniform [9-3 Lennard-Jones](http://www.sklogwiki.org/SklogWiki/index.php/9-3_Lennard-Jones_potential) potential to the molecules in between.
+Currently, to confine the molecules within a slit along z, Plum applies two walls at z=0 and z=z_box_length. The walls each exerts a uniform confining potential to the molecules in between. This confining potential can either be a **hard potential** or a **[9-3 Lennard-Jones potential](http://www.sklogwiki.org/SklogWiki/index.php/9-3_Lennard-Jones_potential)**.
+
+Include the following lines if you choose to use the hard potential:
+```
+external_potential_type      HardWall
+bead_type_1                  A
+radius_for_bead_type_1       1.25
+bead_type_2                  BB
+radius_for_bead_type_2       1.25
+end_flag                     end
+```
+* `external_potential_type`: Only "**HardWall**" and "**TruncatedLJWall**" are legitimate options. **Note that "HardWall" is not compatible with chain grafting and pressure calculations**.
+* `bead_type` and `radius_for_bead_type`: List ALL of the bead types that appear in the simulation followed by the radius of each bead type in unit length.
+* `end_flag`: Be sure to include the end flag.
+
+Include the following lines if you choose to use the Lennard-Jones potential:
 ```
 external_potential_type      TruncatedLJWall
 LJ_cutoff                    -1
-wall_sigma                   0.99212565748 
+wall_sigma                   0.99212565748
 wall_epsilon                 0.1
 bead_type_1                  A
 sigma_for_bead_type_1        0.99212565748
@@ -179,7 +194,6 @@ sigma_for_bead_type_2        0.99212565748
 epsilon_for_bead_type_2      10
 end_flag                     end
 ```
-* `external_potential_type`: Only "**TruncatedLJWall**" is an legitimate option.
 * `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the repulsive Lennard-Jones. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the shortest distance between the atom center and the wall is smaller than the cutoff.
 * `wall_sigma` and `wall_epsilon`: Deprecated functions that are no longer in use. While they have to be included here, the actual input values do not matter.
 * `bead_type`, `sigma_for_bead_type` and `epsilon_for_bead_type`: List ALL of the bead types that appear in the simulation followed by the sigma and epsilon Lennard-Jones parameters for that bead type. Plum does not use the mixing rules for 9-3 Lennard-Jones interactions. **The sigma value can be converted to the radius of a bead (energy minimum) by r = 2^(1/3)sigma**, e.g. for a bead of radius 1.25, the sigma value should be 0.99212565748. Sigmas are in unit length, epsilons are in kT.
