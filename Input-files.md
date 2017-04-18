@@ -69,12 +69,12 @@ use_external_potential       1
 use_grand_canonical_MC_move  1
 ```
 The explanations for the parameters in section 2 are given below.
-* `use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential.
+* `use_short_range_potential`, `use_Ewald_potential`, `use_bond_potential` and `use_external_potential`: Boolean numbers. 1 for using the specified potential, 0 for not using the specific potential. **NOTE: The use of an external potential identifies the simulation as a confined simulation (as opposed to bulk), flags like `PBC_dimensions` and `use_dipole_correction` have to be changed accordingly.**
 * `use_rigid_bond`: A deprecated boolean parameter that has lost its meaning. Please always provide 1 for this parameter.
 * `use_angle_potential` and `use_dihedral_potential`: Placeholder boolean parameters since the angle and dihedral angle potentials have not been developed for Plum. Please always provide 0 for these parameters.
 * `use_grand_canonical_MC_move`: A boolean number. 1 for performing grand canonical MC simulation, 0 for performing canonical MC simulation.
 
-For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and **in the exact same order as the order of their appearances described below**.
+**NOTE: For every functionality that is selected (given value 1) in section 2, the corresponding parameters for that functionality have to be specified in section 3 and in the exact same order as the order of their appearances described below.**
 
 #### Section 3 [optional fields]
 ##### Parameters required if `use_grand_canonical_MC_move` is set to 1.
@@ -143,6 +143,18 @@ use_dipole_correction        1
 * `Ewald_alpha`: The alpha parameter used in Ewald summation, its introduction can be found in the book by [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) page 294.
 * `use_dipole_correction`: A boolean number. Please use 0 (do not include dipole correction) for bulk simulations and 1 (include dipole correction) for confined simulations. The form of the dipole correction can be found in the book by [Frenkel and Smit](https://www.amazon.com/Understanding-Molecular-Simulation-Second-Computational/dp/0122673514/) Eq. (12.4.5).
 
+##### Parameters required if `use_bond_potential` is set to 1.
+
+```
+bond_potential_type          Spring                                           
+bond_strength                5                                                
+eq_bond_length               2.5                                              
+```
+* `bond_potential_type`: Currently, only [harmonic potential](https://en.wikipedia.org/wiki/Harmonic_oscillator) is implemented for bond potential and "**Spring**" is the only legitimate option for this flag.
+* `bond_strength`: The bond strength constant k in kT/(unit length)^2.
+* `eq_bond_length`: The bond length as the resting position/energy minimum in unit length.
+
+
 ##### Parameters required if `use_rigid_bond` is set to 1.
 
 This is a mostly deprecated option, it was developed for simplifying the MC moves of polymers of fixed bond lengths. Please always provide 1 for `use_rigid_bond` and include the following line in section 3. If flexible bonds are requested, they will overwrite the rigid bond option.
@@ -151,28 +163,24 @@ rigid_bond_length            2.5
 ```
 * `rigid_bond_length`: The bond length or segment length of your polymer in unit length.
 
+##### Parameters required if `use_external_potential` is set to 1.
+
+Currently, to confined the molecules within a slit along z, Plum applies two walls at z=0 and z=z_box_length. The walls each exerts a uniform Lennard-Jones potential to the molecules in between.
 ```
-external_potential_type    TruncatedLJWall
-LJ_cutoff                  -1
-LJ_wall_sigma              0.99212565748 
-LJ_wall_epsilon            0.1
-LJ_symbol                  P
-LJ_sigma                   0.99212565748
-LJ_epsilon                 0.1
-LJ_symbol                  L
-2a1y_LJ_sigma                   0.99212565748
-2a1y_LJ_epsilon                 10
-2a1y_LJ_symbol                  R
-2a1y_LJ_sigma                   0.99212565748
-2a1y_LJ_epsilon                 10
-2a6y_LJ_symbol                  C
-2a6y_LJ_sigma                   0.99212565748
-2a6y_LJ_epsilon                 0.1
-2a6y_LJ_symbol                  Z
-2a6y_LJ_sigma                   0.99212565748
-2a6y_LJ_epsilon                 0.0
-2a6y_end_flag                   end
+external_potential_type      TruncatedLJWall
+LJ_cutoff                    -1
+wall_sigma                   0.99212565748 
+wall_epsilon                 0.1
+bead_type_1                  A
+sigma_for_bead_type_1        0.99212565748
+epsilon_bead_type_1          0.1
+bead_type_2                  BB
+sigma_for_bead_type_2        0.99212565748
+epsilon_bead_type_2          10
+end_flag                     end
 ```
+* `external_potential_type`: Only "**TruncatedLJWall**" is an legitimate option.
+* `LJ_cutoff`: A real number in unit length. A cutoff smaller than 0 means using only the **repulsive Lennard-Jones**. A cutoff equal to or bigger than 0 means only calculating the Lennard-Jones interactions if the shortest distance between the atom center and the wall is smaller than the cutoff.
 
 ---
 <a name="input_crd"></a>
